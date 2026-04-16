@@ -1,0 +1,130 @@
+# ============================================================
+# Docker Compose — Mis Eventos
+# Orquestación: PostgreSQL + Backend + Frontend (nginx)
+# ============================================================
+# Multi-stage en imágenes:
+#   backend/Dockerfile  → builder (deps) + runtime (app)
+#   frontend/Dockerfile → builder (npm run build) + runtime (nginx)
+#
+# Uso:
+#   cp .env.docker.example .env   # ajustá VITE_API_URL y puertos
+#   docker compose up -d --build   # levantar todo (rebuild si cambió el front)
+#   docker compose up -d db      # solo PostgreSQL
+#   docker compose logs -f frontend
+#   docker compose down -v         # bajar y eliminar volúmenes
+#
+# API desde el navegador: VITE_API_URL debe ser la URL pública del backend
+# (p. ej. http://localhost:8000). No uses http://backend:8000 en el build del front.
+# CORS: incluí el origen del front (http://localhost:<FRONTEND_PORT>) en CORS_ORIGINS.
+# ============================================================
+
+services:
+  # ── PostgreSQL Database ─────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: miseventos-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-miseventos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-miseventos_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-miseventos}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-miseventos} -d ${POSTGRES_DB:-miseventos}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - miseventos-network
+
+  # ── Backend API ─────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: miseventos-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Base de datos (usa nombre del contenedor, NO localhost)
+      DATABASE_URL: postgresql://${POSTGRES_USER:-miseventos}:${POSTGRES_PASSWORD:-miseventos_secret}@db:5432/${POSTGRES_DB:-miseventos}
+      DB_ECHO: ${DB_ECHO:-false}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-10}
+
+      # JWT / Auth
+      SECRET_KEY: ${SECRET_KEY:-cambiar-en-produccion-por-clave-segura}
+      ALGORITHM: ${ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+
+      # Admin inicial
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@miseventos.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123456}
+      ADMIN_NOMBRE: ${ADMIN_NOMBRE:-Administrador}
+
+      # Aplicación
+      EVENTO_DURACION_MINIMA_HORAS: ${EVENTO_DURACION_MINIMA_HORAS:-2}
+      APP_NAME: ${APP_NAME:-Mis Eventos API}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+      DEBUG: ${DEBUG:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:5173","http://localhost:3000","http://localhost:8080"]}
+
+      # Logging
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-pretty}
+
+      # Startup
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
+      CREATE_ADMIN_ON_STARTUP: ${CREATE_ADMIN_ON_STARTUP:-true}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - miseventos-network
+
+  # ── Frontend (SPA estática vía nginx) ───────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Build-time Vite: URL del API tal como la ve el navegador en el host
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    image: miseventos-frontend:local
+    container_name: miseventos-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - miseventos-network
+
+# ── Networks ──────────────────────────────────────────────
+networks:
+  miseventos-network:
+    driver: bridge
+
+# ── Volumes ───────────────────────────────────────────────
+volumes:
+  postgres_data:
+    driver: local

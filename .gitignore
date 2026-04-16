@@ -1,0 +1,65 @@
+# ====================== Python ======================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Entornos virtuales
+.venv/
+venv/
+ENV/
+
+# Poetry
+poetry.lock
+
+# pytest
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# mypy
+.mypy_cache/
+
+# ruff
+.ruff_cache/
+
+# ====================== Node.js ======================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build del frontend
+frontend/dist/
+
+# ====================== IDE ======================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ====================== OS ======================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ====================== Docker ======================
+docker-compose.override.yml
+
+# ====================== Variables de entorno ======================
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ====================== Logs ======================
+*.log
+logs/
