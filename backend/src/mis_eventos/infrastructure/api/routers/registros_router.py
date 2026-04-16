@@ -9,6 +9,7 @@ Define los endpoints para gestión de inscripciones:
 
 from fastapi import APIRouter, Depends, status
 
+from mis_eventos.infrastructure.cache import CacheService
 from mis_eventos.application.dtos.pagination_dtos import PaginationInputDTO
 from mis_eventos.application.dtos.registro_dtos import (
     CancelarRegistroInputDTO,
@@ -25,6 +26,7 @@ from mis_eventos.application.use_cases.registros.registrar_usuario_evento import
 )
 from mis_eventos.domain.entities.usuario_entity import Usuario
 from mis_eventos.infrastructure.api.dependencies import (
+    get_cache,
     get_cancelar_registro_uc,
     get_current_user,
     get_listar_mis_eventos_uc,
@@ -86,6 +88,7 @@ def registrar_en_evento(
     evento_id: int,
     usuario: Usuario = Depends(get_current_user),
     use_case: RegistrarUsuarioEventoUseCase = Depends(get_registrar_usuario_evento_uc),
+    cache: CacheService = Depends(get_cache),
 ) -> RegistrarEventoResponse:
     """
     Registra al usuario autenticado en un evento.
@@ -102,6 +105,7 @@ def registrar_en_evento(
         usuario_id=usuario.id,  # type: ignore[arg-type]
     )
     result = use_case.execute(dto)
+    cache.invalidate_all_eventos()
 
     return RegistrarEventoResponse(**result.__dict__)
 
@@ -115,6 +119,7 @@ def cancelar_registro_evento(
     evento_id: int,
     usuario: Usuario = Depends(get_current_user),
     use_case: CancelarRegistroUseCase = Depends(get_cancelar_registro_uc),
+    cache: CacheService = Depends(get_cache),
 ) -> CancelarRegistroResponse:
     """
     Cancela el registro del usuario autenticado en un evento.
@@ -129,5 +134,6 @@ def cancelar_registro_evento(
         usuario_id=usuario.id,  # type: ignore[arg-type]
     )
     result = use_case.execute(dto)
+    cache.invalidate_all_eventos()
 
     return CancelarRegistroResponse(**result.__dict__)

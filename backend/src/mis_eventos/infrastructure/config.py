@@ -48,6 +48,10 @@ class Settings(BaseSettings):
         description="Horas mínimas de duración de un evento",
     )
 
+    # ── Cache (Redis) ───────────────────────────────────
+    redis_url: str = "redis://localhost:6379/0"
+    cache_ttl: int = 300  # Tiempo de vida en segundos (5 min)
+
     # ── Logging ─────────────────────────────────────────
     log_level: str = "INFO"
     log_format: str = "pretty"  # "pretty" para desarrollo, "json" para producción

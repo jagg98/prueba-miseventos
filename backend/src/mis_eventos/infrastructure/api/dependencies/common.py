@@ -16,8 +16,13 @@ from mis_eventos.domain.exceptions.auth_exceptions import CredencialesInvalidasE
 from mis_eventos.infrastructure.database.repositories.usuario_repository_impl import (
     PostgresUsuarioRepository,
 )
+from mis_eventos.infrastructure.cache import CacheService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token")
+
+def get_cache(request: Request) -> CacheService:
+    """Provee el singleton CacheService desde el Container."""
+    return request.app.container.cache()  # type: ignore[union-attr]
 
 
 def get_db(request: Request) -> Generator[Session, None, None]:

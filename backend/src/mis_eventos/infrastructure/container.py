@@ -16,6 +16,7 @@ from mis_eventos.infrastructure.auth.jwt_service import JWTAuthService
 from mis_eventos.infrastructure.auth.password_service import BcryptPasswordService
 from mis_eventos.infrastructure.config import Settings
 from mis_eventos.infrastructure.database.session import Database
+from mis_eventos.infrastructure.cache import CacheService
 
 
 class Container(containers.DeclarativeContainer):
@@ -30,6 +31,13 @@ class Container(containers.DeclarativeContainer):
         echo=config.provided.db_echo,
         pool_size=config.provided.db_pool_size,
         max_overflow=config.provided.db_max_overflow,
+    )
+
+    # ── Cache (Redis) ───────────────────────────────────
+    cache = providers.Singleton(
+        CacheService,
+        redis_url=config.provided.redis_url,
+        ttl=config.provided.cache_ttl,
     )
 
     # ── Servicios de Auth ───────────────────────────────

@@ -14,6 +14,7 @@ Define los endpoints para gestión de eventos:
 
 from fastapi import APIRouter, Depends, status
 
+from mis_eventos.infrastructure.cache import CacheService
 from mis_eventos.application.dtos.evento_dtos import (
     ActualizarEventoInputDTO,
     CrearEventoInputDTO,
@@ -42,6 +43,7 @@ from mis_eventos.application.use_cases.registros.listar_mis_eventos import (
 from mis_eventos.domain.entities.usuario_entity import Usuario
 from mis_eventos.infrastructure.api.dependencies import (
     get_actualizar_evento_uc,
+    get_cache,
     get_crear_evento_uc,
     get_current_organizador,
     get_current_user,
@@ -78,6 +80,7 @@ def crear_evento(
     body: EventoCreateRequest,
     usuario: Usuario = Depends(get_current_organizador),
     use_case: CrearEventoUseCase = Depends(get_crear_evento_uc),
+    cache: CacheService = Depends(get_cache),
 ) -> EventoCreateResponse:
     """
     Crea un nuevo evento.
@@ -95,6 +98,7 @@ def crear_evento(
         organizador_id=usuario.id,  # type: ignore[arg-type]
     )
     result = use_case.execute(dto)
+    cache.invalidate_all_eventos()
 
     return EventoCreateResponse(
         id=result.id,
@@ -119,6 +123,7 @@ def listar_eventos(
     nombre: str | None = Depends(get_nombre_evento_busqueda),
     usuario: Usuario = Depends(get_current_user),
     use_case: ListarEventosUseCase = Depends(get_listar_eventos_uc),
+    cache: CacheService = Depends(get_cache),
 ) -> PaginatedResponse[EventoResponse]:
     """
     Lista todos los eventos con paginación.
@@ -133,14 +138,24 @@ def listar_eventos(
 
     Búsqueda opcional por nombre: query **nombre** (coincidencia parcial).
     """
+    cache_params = dict(
+        page=pagination.page, limit=pagination.limit,
+        nombre=nombre, rol=usuario.rol.value,
+    )
+    cached = cache.get("eventos", **cache_params)
+    if cached is not None:
+        return cached
+
     result = use_case.execute(pagination, usuario, nombre_contiene=nombre)
 
-    return PaginatedResponse(
+    response = PaginatedResponse(
         items=[EventoResponse(**item.__dict__) for item in result.items],
         total=result.total,
         page=result.page,
         limit=result.limit,
     )
+    cache.set("eventos", response, **cache_params)
+    return response
 
 
 @router.get(
@@ -153,6 +168,7 @@ def listar_mis_eventos(
     nombre: str | None = Depends(get_nombre_evento_busqueda),
     usuario: Usuario = Depends(get_current_organizador),
     use_case: ListarEventosUsuarioUseCase = Depends(get_listar_eventos_usuario_uc),
+    cache: CacheService = Depends(get_cache),
 ) -> PaginatedResponse[EventoResponse]:
     """
     Lista los eventos donde el usuario autenticado es organizador.
@@ -166,16 +182,26 @@ def listar_mis_eventos(
 
     Búsqueda opcional por nombre: query **nombre** (coincidencia parcial).
     """
+    cache_params = dict(
+        page=pagination.page, limit=pagination.limit,
+        nombre=nombre, user_id=usuario.id,
+    )
+    cached = cache.get("eventos_mis", **cache_params)
+    if cached is not None:
+        return cached
+
     result = use_case.execute(
         usuario.id, pagination, nombre_contiene=nombre  # type: ignore[arg-type]
     )
 
-    return PaginatedResponse(
+    response = PaginatedResponse(
         items=[EventoResponse(**item.__dict__) for item in result.items],
         total=result.total,
         page=result.page,
         limit=result.limit,
     )
+    cache.set("eventos_mis", response, **cache_params)
+    return response
 
 
 @router.get(
@@ -188,6 +214,7 @@ def listar_eventos_inscritos(
     nombre: str | None = Depends(get_nombre_evento_busqueda),
     usuario: Usuario = Depends(get_current_user),
     use_case: ListarMisEventosUseCase = Depends(get_listar_mis_eventos_uc),
+    cache: CacheService = Depends(get_cache),
 ) -> PaginatedResponse[EventoResponse]:
     """
     Lista eventos en los que el usuario autenticado tiene fila en **registros**
@@ -198,16 +225,26 @@ def listar_eventos_inscritos(
 
     Búsqueda opcional por nombre: query **nombre** (coincidencia parcial).
     """
+    cache_params = dict(
+        page=pagination.page, limit=pagination.limit,
+        nombre=nombre, user_id=usuario.id,
+    )
+    cached = cache.get("eventos_inscritos", **cache_params)
+    if cached is not None:
+        return cached
+
     result = use_case.execute(
         usuario.id, pagination, nombre_contiene=nombre  # type: ignore[arg-type]
     )
 
-    return PaginatedResponse(
+    response = PaginatedResponse(
         items=[EventoResponse(**item.__dict__) for item in result.items],
         total=result.total,
         page=result.page,
         limit=result.limit,
     )
+    cache.set("eventos_inscritos", response, **cache_params)
+    return response
 
 
 @router.get(
@@ -219,6 +256,7 @@ def obtener_evento(
     evento_id: int,
     usuario: Usuario = Depends(get_current_user),
     use_case: ObtenerEventoUseCase = Depends(get_obtener_evento_uc),
+    cache: CacheService = Depends(get_cache),
 ) -> EventoResponse:
     """
     Obtiene un evento por su ID.
@@ -226,8 +264,15 @@ def obtener_evento(
     - **ADMIN/ORGANIZADOR**: Puede ver cualquier evento
     - **ASISTENTE**: Solo puede ver eventos PUBLICADOS
     """
+    cache_params = dict(evento_id=evento_id, rol=usuario.rol.value)
+    cached = cache.get("evento_detalle", **cache_params)
+    if cached is not None:
+        return cached
+
     result = use_case.execute(evento_id, usuario)
-    return EventoResponse(**result.__dict__)
+    response = EventoResponse(**result.__dict__)
+    cache.set("evento_detalle", response, **cache_params)
+    return response
 
 
 @router.put(
@@ -240,6 +285,7 @@ def actualizar_evento(
     body: EventoUpdateRequest,
     usuario: Usuario = Depends(get_current_user),
     use_case: ActualizarEventoUseCase = Depends(get_actualizar_evento_uc),
+    cache: CacheService = Depends(get_cache),
 ) -> EventoUpdateResponse:
     """
     Actualiza datos del evento (parcial: solo los campos enviados).
@@ -258,6 +304,7 @@ def actualizar_evento(
         capacidad_maxima=body.capacidad_maxima,
     )
     result = use_case.execute(dto, usuario)
+    cache.invalidate_all_eventos()
     return EventoUpdateResponse(**result.__dict__)
 
 
@@ -270,6 +317,7 @@ def eliminar_evento(
     evento_id: int,
     usuario: Usuario = Depends(get_current_user),
     use_case: EliminarEventoUseCase = Depends(get_eliminar_evento_uc),
+    cache: CacheService = Depends(get_cache),
 ) -> EventoDeleteResponse:
     """
     Elimina un evento por su ID.
@@ -279,6 +327,7 @@ def eliminar_evento(
     """
     dto = EliminarEventoInputDTO(evento_id=evento_id, usuario_id=usuario.id)  # type: ignore[arg-type]
     result = use_case.execute(dto, usuario)
+    cache.invalidate_all_eventos()
 
     return EventoDeleteResponse(**result.__dict__)
 
@@ -293,6 +342,7 @@ def finalizar_evento(
     evento_id: int,
     usuario: Usuario = Depends(get_current_user),
     use_case: FinalizarEventoUseCase = Depends(get_finalizar_evento_uc),
+    cache: CacheService = Depends(get_cache),
 ) -> EventoFinalizarResponse:
     """
     Finaliza un evento cambiando su estado a FINALIZADO.
@@ -304,5 +354,6 @@ def finalizar_evento(
     """
     dto = FinalizarEventoInputDTO(evento_id=evento_id, usuario_id=usuario.id)  # type: ignore[arg-type]
     result = use_case.execute(dto, usuario)
+    cache.invalidate_all_eventos()
 
     return EventoFinalizarResponse(**result.__dict__)
