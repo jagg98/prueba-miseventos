@@ -1,0 +1,30 @@
+.wrap {
+  width: 100%;
+  max-width: 480px;
+}
+
+.title {
+  margin: 0 0 20px;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 24px;
+  font-size: 0.9375rem;
+}
+
+.dl dt {
+  margin: 0;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.dl dd {
+  margin: 0;
+  color: var(--text-h);
+}

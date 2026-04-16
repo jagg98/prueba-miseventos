@@ -1,0 +1,18 @@
+.wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.meta {
+  font-size: 0.8125rem;
+  color: var(--text);
+}
+
+.btns {
+  display: flex;
+  gap: 8px;
+}

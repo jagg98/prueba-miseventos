@@ -1,0 +1,17 @@
+.box {
+  padding: 10px 14px;
+  border-radius: var(--radius, 6px);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+@media (prefers-color-scheme: dark) {
+  .box {
+    background: #450a0a;
+    border-color: #7f1d1d;
+    color: #fecaca;
+  }
+}

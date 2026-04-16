@@ -1,0 +1,24 @@
+.wrap {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 32px 20px 48px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.brand {
+  margin-bottom: 28px;
+}
+
+.brandLink {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.brandLink:hover {
+  text-decoration: underline;
+}

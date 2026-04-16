@@ -1,0 +1,53 @@
+.wrap {
+  width: 100%;
+}
+
+.h1 {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.lead {
+  margin: 0 0 24px;
+  font-size: 0.9375rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 20px;
+}
+
+.search > div:first-child {
+  flex: 1;
+  min-width: 200px;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 48px;
+}
+
+.section {
+  margin-top: 36px;
+}
+
+.h2 {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text);
+}

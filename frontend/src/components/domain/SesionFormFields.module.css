@@ -1,0 +1,45 @@
+.eventoRef {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+  background: var(--surface-2, #f3f4f6);
+}
+
+.eventoRefTitle {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.eventoRefLine {
+  margin: 0 0 4px;
+  font-size: 0.875rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.eventoRefLine:last-of-type {
+  margin-bottom: 8px;
+}
+
+.eventoRefLabel {
+  display: inline-block;
+  min-width: 3.25rem;
+  font-weight: 500;
+  color: var(--text-muted, #6b7280);
+}
+
+.eventoRefHint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted, #6b7280);
+  line-height: 1.4;
+}
+
+@media (prefers-color-scheme: dark) {
+  .eventoRef {
+    background: #1f2937;
+  }
+}

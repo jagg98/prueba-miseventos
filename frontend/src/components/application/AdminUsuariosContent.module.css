@@ -1,0 +1,75 @@
+.wrap {
+  width: 100%;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.lead {
+  margin: 0 0 20px;
+  font-size: 0.9375rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.name {
+  display: block;
+  color: var(--text-h);
+}
+
+.email {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text);
+  margin-top: 4px;
+}
+
+.meta {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--text);
+  margin-top: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.actions select {
+  min-width: 160px;
+}
+
+.empty {
+  color: var(--text);
+  font-size: 0.9375rem;
+}

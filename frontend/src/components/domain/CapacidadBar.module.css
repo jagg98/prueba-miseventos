@@ -1,0 +1,35 @@
+.wrap {
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 0.8125rem;
+}
+
+.label {
+  color: var(--text);
+}
+
+.meta {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+.track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: var(--bar-fill, #6b7280);
+  border-radius: 4px;
+  transition: width 0.2s ease;
+}

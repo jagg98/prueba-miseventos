@@ -1,0 +1,24 @@
+.card {
+  background: var(--surface-2, #f9fafb);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 8px);
+  text-align: left;
+}
+
+@media (prefers-color-scheme: dark) {
+  .card {
+    background: var(--surface-2, #1f2028);
+  }
+}
+
+.pad_sm {
+  padding: 12px;
+}
+
+.pad_md {
+  padding: 16px 20px;
+}
+
+.pad_lg {
+  padding: 24px 28px;
+}

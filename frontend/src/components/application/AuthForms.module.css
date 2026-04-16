@@ -1,0 +1,41 @@
+.form {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.hint {
+  margin: -8px 0 0;
+  font-size: 0.875rem;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.submit {
+  margin-top: 4px;
+  width: 100%;
+  justify-content: center;
+}
+
+.footer {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--text);
+  text-align: center;
+}
+
+.footer a {
+  color: var(--text-h);
+  font-weight: 500;
+}
