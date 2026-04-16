@@ -1,0 +1,92 @@
+[project]
+name = "mis-eventos-backend"
+version = "0.1.0"
+description = "Backend para gestión de eventos - Clean Architecture con FastAPI"
+authors = [
+    {name = "Alejandro",email = "alejandro@dev.com"}
+]
+requires-python = "^3.12"
+dependencies = [
+    "fastapi (>=0.135.3,<0.136.0)",
+    "uvicorn[standard] (>=0.44.0,<0.45.0)",
+    "sqlalchemy (>=2.0.49,<3.0.0)",
+    "alembic (>=1.18.4,<2.0.0)",
+    "pydantic (>=2.13.0,<3.0.0)",
+    "pydantic-settings (>=2.13.1,<3.0.0)",
+    "python-jose[cryptography] (>=3.5.0,<4.0.0)",
+    "passlib[bcrypt] (>=1.7.4,<2.0.0)",
+    "python-dotenv (>=1.2.2,<2.0.0)",
+    "asyncpg (>=0.31.0,<0.32.0)",
+    "psycopg2-binary (>=2.9.11,<3.0.0)",
+    "python-multipart (>=0.0.26,<0.0.27)",
+    "dependency-injector (>=4.49.0,<5.0.0)",
+    "email-validator (>=2.3.0,<3.0.0)"
+]
+
+
+[tool.poetry]
+package-mode = false
+packages = [{from = "src", include = "mis_eventos"}]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.0.3,<10.0.0)",
+    "pytest-asyncio (>=1.3.0,<2.0.0)",
+    "httpx (>=0.28.1,<0.29.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)",
+    "ruff (>=0.15.10,<0.16.0)",
+    "mypy (>=1.20.1,<2.0.0)"
+]
+
+# ── Pytest ──────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_functions = "test_*"
+asyncio_mode = "auto"
+addopts = "--strict-markers -v --tb=short"
+markers = [
+    "unit: Tests unitarios (sin dependencias externas)",
+    "integration: Tests de integración (requieren DB)",
+]
+
+# ── Coverage ────────────────────────────────────────────
+[tool.coverage.run]
+source = ["src/mis_eventos"]
+omit = ["*/tests/*", "*/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 75
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]
+
+# ── Ruff (linter + formatter) ──────────────────────────
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mis_eventos"]
+
+# ── Mypy ────────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
