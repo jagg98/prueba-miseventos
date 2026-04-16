@@ -18,6 +18,7 @@ from mis_eventos.infrastructure.api.dependencies.common import (
     get_nombre_evento_busqueda,
     get_pagination,
     oauth2_scheme,
+    get_cache,
 )
 from mis_eventos.infrastructure.api.dependencies.evento_deps import (
     get_actualizar_evento_uc,
@@ -50,6 +51,7 @@ from mis_eventos.infrastructure.api.dependencies.usuario_deps import (
 __all__ = [
     # Common
     "get_db",
+    "get_cache",
     "get_current_user",
     "get_current_admin",
     "get_current_organizador",
