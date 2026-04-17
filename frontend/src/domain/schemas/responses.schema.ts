@@ -34,6 +34,20 @@ export const eventoFinalizarResponseSchema = z.object({
   estado: z.enum(ESTADOS_EVENTO),
 });
 
+export const eventoCancelarResponseSchema = z.object({
+  message: z.string(),
+  evento_id: z.number().int().positive(),
+  nombre: z.string(),
+  estado: z.enum(ESTADOS_EVENTO),
+});
+
+export const eventoPublicarResponseSchema = z.object({
+  message: z.string(),
+  evento_id: z.number().int().positive(),
+  nombre: z.string(),
+  estado: z.enum(ESTADOS_EVENTO),
+});
+
 export const sesionCreateResponseSchema = sesionSchema.extend({
   message: z.string(),
 });

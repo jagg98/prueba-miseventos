@@ -8,6 +8,9 @@ from sqlalchemy.orm import Session
 from mis_eventos.application.use_cases.eventos.actualizar_evento import (
     ActualizarEventoUseCase,
 )
+from mis_eventos.application.use_cases.eventos.cancelar_evento import (
+    CancelarEventoUseCase,
+)
 from mis_eventos.application.use_cases.eventos.crear_evento import CrearEventoUseCase
 from mis_eventos.application.use_cases.eventos.eliminar_evento import (
     EliminarEventoUseCase,
@@ -19,12 +22,18 @@ from mis_eventos.application.use_cases.eventos.finalizar_evento import (
 from mis_eventos.application.use_cases.eventos.obtener_evento import (
     ObtenerEventoUseCase,
 )
+from mis_eventos.application.use_cases.eventos.publicar_evento import (
+    PublicarEventoUseCase,
+)
 from mis_eventos.application.use_cases.eventos.usuario_eventos import (
     ListarEventosUsuarioUseCase,
 )
 from mis_eventos.infrastructure.api.dependencies.common import get_db
 from mis_eventos.infrastructure.database.repositories.evento_repository_impl import (
     PostgresEventosRepository,
+)
+from mis_eventos.infrastructure.database.repositories.registro_repository_impl import (
+    PostgresRegistroRepository,
 )
 from mis_eventos.infrastructure.database.repositories.sesion_repository_impl import (
     PostgresSesionesRepository,
@@ -51,8 +60,14 @@ def get_eliminar_evento_uc(
     db: Session = Depends(get_db),
 ) -> EliminarEventoUseCase:
     """Ensambla el use case de eliminar evento."""
-    repo = PostgresEventosRepository(db)
-    return EliminarEventoUseCase(evento_repo=repo)
+    evento_repo = PostgresEventosRepository(db)
+    sesion_repo = PostgresSesionesRepository(db)
+    registro_repo = PostgresRegistroRepository(db)
+    return EliminarEventoUseCase(
+        evento_repo=evento_repo,
+        sesion_repo=sesion_repo,
+        registro_repo=registro_repo,
+    )
 
 
 def get_finalizar_evento_uc(
@@ -89,3 +104,25 @@ def get_actualizar_evento_uc(
         evento_repo=evento_repo,
         sesion_repo=sesion_repo,
     )
+
+
+def get_cancelar_evento_uc(
+    db: Session = Depends(get_db),
+) -> CancelarEventoUseCase:
+    """Ensambla el use case de cancelar evento."""
+    evento_repo = PostgresEventosRepository(db)
+    sesion_repo = PostgresSesionesRepository(db)
+    registro_repo = PostgresRegistroRepository(db)
+    return CancelarEventoUseCase(
+        evento_repo=evento_repo,
+        sesion_repo=sesion_repo,
+        registro_repo=registro_repo,
+    )
+
+
+def get_publicar_evento_uc(
+    db: Session = Depends(get_db),
+) -> PublicarEventoUseCase:
+    """Ensambla el use case de publicar evento."""
+    repo = PostgresEventosRepository(db)
+    return PublicarEventoUseCase(evento_repo=repo)

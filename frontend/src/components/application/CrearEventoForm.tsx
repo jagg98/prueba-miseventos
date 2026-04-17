@@ -48,14 +48,36 @@ export function CrearEventoForm() {
     }
   });
 
+  const onSubmitBorrador = handleSubmit(async (data) => {
+    setSubmitError(null);
+    try {
+      const res = await eventosService.crearEvento({
+        nombre: data.nombre,
+        descripcion: data.descripcion?.trim() ? data.descripcion.trim() : null,
+        fecha_inicio: datetimeLocalToIso(data.fecha_inicio),
+        fecha_fin: datetimeLocalToIso(data.fecha_fin),
+        capacidad_maxima: data.capacidad_maxima,
+        estado: 'BORRADOR',
+      });
+      navigate(`/eventos/${res.id}`);
+    } catch (e) {
+      setSubmitError(getErrorMessage(e));
+    }
+  });
+
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
       <h1 className={styles.title}>Nuevo evento</h1>
       <ErrorMessage message={submitError} />
       <EventoCreateFormFields register={register} errors={errors} />
-      <Button type="submit" variant="primary" loading={isSubmitting} className={styles.submit}>
-        Crear evento
-      </Button>
+      <div className={styles.actions}>
+        <Button type="submit" variant="primary" loading={isSubmitting} className={styles.submit}>
+          Crear evento
+        </Button>
+        <Button type="button" variant="secondary" loading={isSubmitting} onClick={() => void onSubmitBorrador()}>
+          Guardar como borrador
+        </Button>
+      </div>
     </form>
   );
 }

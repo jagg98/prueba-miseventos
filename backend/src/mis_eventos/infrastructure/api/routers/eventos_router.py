@@ -17,9 +17,11 @@ from fastapi import APIRouter, Depends, status
 from mis_eventos.infrastructure.cache import CacheService
 from mis_eventos.application.dtos.evento_dtos import (
     ActualizarEventoInputDTO,
+    CancelarEventoInputDTO,
     CrearEventoInputDTO,
     EliminarEventoInputDTO,
     FinalizarEventoInputDTO,
+    PublicarEventoInputDTO,
 )
 from mis_eventos.application.dtos.pagination_dtos import PaginationInputDTO
 from mis_eventos.application.use_cases.eventos.actualizar_evento import (
@@ -33,6 +35,12 @@ from mis_eventos.application.use_cases.eventos.eventos import ListarEventosUseCa
 from mis_eventos.application.use_cases.eventos.finalizar_evento import (
     FinalizarEventoUseCase,
 )
+from mis_eventos.application.use_cases.eventos.cancelar_evento import (
+    CancelarEventoUseCase,
+)
+from mis_eventos.application.use_cases.eventos.publicar_evento import (
+    PublicarEventoUseCase,
+)
 from mis_eventos.application.use_cases.eventos.obtener_evento import ObtenerEventoUseCase
 from mis_eventos.application.use_cases.eventos.usuario_eventos import (
     ListarEventosUsuarioUseCase,
@@ -44,6 +52,7 @@ from mis_eventos.domain.entities.usuario_entity import Usuario
 from mis_eventos.infrastructure.api.dependencies import (
     get_actualizar_evento_uc,
     get_cache,
+    get_cancelar_evento_uc,
     get_crear_evento_uc,
     get_current_organizador,
     get_current_user,
@@ -55,12 +64,15 @@ from mis_eventos.infrastructure.api.dependencies import (
     get_nombre_evento_busqueda,
     get_obtener_evento_uc,
     get_pagination,
+    get_publicar_evento_uc,
 )
 from mis_eventos.infrastructure.api.schemas.evento_schemas import (
+    EventoCancelarResponse,
     EventoCreateRequest,
     EventoCreateResponse,
     EventoDeleteResponse,
     EventoFinalizarResponse,
+    EventoPublicarResponse,
     EventoResponse,
     EventoUpdateRequest,
     EventoUpdateResponse,
@@ -96,6 +108,7 @@ def crear_evento(
         fecha_fin=body.fecha_fin,
         capacidad_maxima=body.capacidad_maxima,
         organizador_id=usuario.id,  # type: ignore[arg-type]
+        estado=body.estado,
     )
     result = use_case.execute(dto)
     cache.invalidate_all_eventos()
@@ -357,3 +370,58 @@ def finalizar_evento(
     cache.invalidate_all_eventos()
 
     return EventoFinalizarResponse(**result.__dict__)
+
+
+@router.post(
+    "/{evento_id}/cancelar",
+    response_model=EventoCancelarResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Cancelar evento",
+)
+def cancelar_evento(
+    evento_id: int,
+    usuario: Usuario = Depends(get_current_user),
+    use_case: CancelarEventoUseCase = Depends(get_cancelar_evento_uc),
+    cache: CacheService = Depends(get_cache),
+) -> EventoCancelarResponse:
+    """
+    Cancela un evento cambiando su estado a CANCELADO.
+
+    Solo el organizador del evento o un ADMIN puede cancelarlo.
+    El evento debe estar en un estado que permita la transición a CANCELADO.
+    El evento no debe tener sesiones ni registros asociados.
+
+    Transiciones válidas: BORRADOR → CANCELADO, PUBLICADO → CANCELADO
+    """
+    dto = CancelarEventoInputDTO(evento_id=evento_id, usuario_id=usuario.id)  # type: ignore[arg-type]
+    result = use_case.execute(dto, usuario)
+    cache.invalidate_all_eventos()
+
+    return EventoCancelarResponse(**result.__dict__)
+
+
+@router.post(
+    "/{evento_id}/publicar",
+    response_model=EventoPublicarResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Publicar evento",
+)
+def publicar_evento(
+    evento_id: int,
+    usuario: Usuario = Depends(get_current_user),
+    use_case: PublicarEventoUseCase = Depends(get_publicar_evento_uc),
+    cache: CacheService = Depends(get_cache),
+) -> EventoPublicarResponse:
+    """
+    Publica un evento cambiando su estado de BORRADOR a PUBLICADO.
+
+    Solo el organizador del evento o un ADMIN puede publicarlo.
+    El evento debe estar en estado BORRADOR para poder publicarse.
+
+    Transición válida: BORRADOR → PUBLICADO
+    """
+    dto = PublicarEventoInputDTO(evento_id=evento_id, usuario_id=usuario.id)  # type: ignore[arg-type]
+    result = use_case.execute(dto, usuario)
+    cache.invalidate_all_eventos()
+
+    return EventoPublicarResponse(**result.__dict__)

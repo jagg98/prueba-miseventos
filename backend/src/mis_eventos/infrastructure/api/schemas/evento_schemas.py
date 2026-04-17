@@ -38,6 +38,7 @@ class EventoCreateRequest(BaseModel):
     fecha_inicio: datetime
     fecha_fin: datetime
     capacidad_maxima: int = Field(ge=1, description="Capacidad mínima de 1")
+    estado: EstadoEvento | None = Field(default=None, description="Estado inicial (BORRADOR o PUBLICADO). Por defecto PUBLICADO")
 
 
 class EventoCreateResponse(BaseModel):
@@ -103,6 +104,24 @@ class EventoDeleteResponse(BaseModel):
 
 class EventoFinalizarResponse(BaseModel):
     """Schema de respuesta para finalizar un evento."""
+
+    message: str
+    evento_id: int
+    nombre: str
+    estado: EstadoEvento
+
+
+class EventoCancelarResponse(BaseModel):
+    """Schema de respuesta para cancelar un evento."""
+
+    message: str
+    evento_id: int
+    nombre: str
+    estado: EstadoEvento
+
+
+class EventoPublicarResponse(BaseModel):
+    """Schema de respuesta para publicar un evento."""
 
     message: str
     evento_id: int

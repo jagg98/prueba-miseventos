@@ -30,6 +30,8 @@ from mis_eventos.domain.exceptions.evento_exceptions import (
     EventoLlenoException,
     EventoNoEditableException,
     EventoNoEncontradoException,
+    EventoTieneRegistrosException,
+    EventoTieneSesionesException,
     FechasEventoInvalidasException,
     NombreDeEventoDuplicadoException,
     TransicionEstadoInvalidaException,
@@ -164,6 +166,8 @@ EXCEPTION_STATUS_MAP: dict[type[DomainException], int] = {
     EventoCanceladoFinalizadoException: 409,
     EventoNoEditableException: 409,
     ActualizacionEventoSesionesIncompatiblesException: 409,
+    EventoTieneSesionesException: 409,
+    EventoTieneRegistrosException: 409,
     # 400 Bad Request
     EmailDuplicadoException: 400,
     NombreDeEventoDuplicadoException: 400,

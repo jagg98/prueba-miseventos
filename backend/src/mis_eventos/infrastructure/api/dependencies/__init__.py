@@ -22,12 +22,14 @@ from mis_eventos.infrastructure.api.dependencies.common import (
 )
 from mis_eventos.infrastructure.api.dependencies.evento_deps import (
     get_actualizar_evento_uc,
+    get_cancelar_evento_uc,
     get_crear_evento_uc,
     get_eliminar_evento_uc,
     get_finalizar_evento_uc,
     get_listar_eventos_uc,
     get_listar_eventos_usuario_uc,
     get_obtener_evento_uc,
+    get_publicar_evento_uc,
 )
 from mis_eventos.infrastructure.api.dependencies.registro_deps import (
     get_cancelar_registro_uc,
@@ -66,6 +68,8 @@ __all__ = [
     "get_listar_eventos_usuario_uc",
     "get_eliminar_evento_uc",
     "get_finalizar_evento_uc",
+    "get_cancelar_evento_uc",
+    "get_publicar_evento_uc",
     "get_crear_evento_uc",
     "get_obtener_evento_uc",
     "get_actualizar_evento_uc",

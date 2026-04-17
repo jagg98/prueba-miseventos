@@ -84,3 +84,21 @@ class ActualizacionEventoSesionesIncompatiblesException(DomainException):
             "No se puede actualizar el rango del evento: las siguientes sesiones "
             f"quedarían fuera del nuevo horario: {', '.join(mostrar)}{sufijo}"
         )
+
+
+class EventoTieneSesionesException(DomainException):
+    """No se puede eliminar/cancelar un evento que tiene sesiones asociadas."""
+
+    def __init__(self, evento_id: int) -> None:
+        super().__init__(
+            f"No se puede procesar el evento {evento_id}: tiene sesiones asociadas"
+        )
+
+
+class EventoTieneRegistrosException(DomainException):
+    """No se puede eliminar/cancelar un evento que tiene registros (inscripciones)."""
+
+    def __init__(self, evento_id: int) -> None:
+        super().__init__(
+            f"No se puede procesar el evento {evento_id}: tiene inscripciones asociadas"
+        )

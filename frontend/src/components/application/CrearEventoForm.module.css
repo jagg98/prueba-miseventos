@@ -20,6 +20,13 @@
   align-self: flex-start;
 }
 
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  align-items: center;
+}
+
 .hint {
   margin: -8px 0 0;
   font-size: 0.875rem;

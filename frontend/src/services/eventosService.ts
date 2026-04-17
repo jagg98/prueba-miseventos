@@ -4,9 +4,11 @@ import { eventoSchema } from '@/domain/schemas/entities.schema';
 import type { PaginatedResponse } from '@/domain/schemas/pagination.schema';
 import { createPaginatedSchema } from '@/domain/schemas/pagination.schema';
 import {
+  eventoCancelarResponseSchema,
   eventoCreateResponseSchema,
   eventoDeleteResponseSchema,
   eventoFinalizarResponseSchema,
+  eventoPublicarResponseSchema,
   eventoUpdateResponseSchema,
 } from '@/domain/schemas/responses.schema';
 
@@ -28,6 +30,7 @@ export interface CrearEventoBody {
   fecha_inicio: string;
   fecha_fin: string;
   capacidad_maxima: number;
+  estado?: string | null;
 }
 
 export type ActualizarEventoBody = {
@@ -80,4 +83,14 @@ export async function eliminarEvento(eventoId: number) {
 export async function finalizarEvento(eventoId: number) {
   const { data } = await api.post<unknown>(`/api/eventos/${eventoId}/finalizar`);
   return parseApi(eventoFinalizarResponseSchema, data, 'POST /api/eventos/.../finalizar');
+}
+
+export async function cancelarEvento(eventoId: number) {
+  const { data } = await api.post<unknown>(`/api/eventos/${eventoId}/cancelar`);
+  return parseApi(eventoCancelarResponseSchema, data, 'POST /api/eventos/.../cancelar');
+}
+
+export async function publicarEvento(eventoId: number) {
+  const { data } = await api.post<unknown>(`/api/eventos/${eventoId}/publicar`);
+  return parseApi(eventoPublicarResponseSchema, data, 'POST /api/eventos/.../publicar');
 }

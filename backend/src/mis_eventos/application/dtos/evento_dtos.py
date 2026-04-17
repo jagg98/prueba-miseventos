@@ -99,3 +99,31 @@ class FinalizarEventoOutputDTO:
     evento_id: int
     nombre: str
     estado: EstadoEvento
+
+
+@dataclass(frozen=True)
+class CancelarEventoInputDTO:
+    evento_id: int
+    usuario_id: int
+
+
+@dataclass
+class CancelarEventoOutputDTO:
+    message: str
+    evento_id: int
+    nombre: str
+    estado: EstadoEvento
+
+
+@dataclass(frozen=True)
+class PublicarEventoInputDTO:
+    evento_id: int
+    usuario_id: int
+
+
+@dataclass
+class PublicarEventoOutputDTO:
+    message: str
+    evento_id: int
+    nombre: str
+    estado: EstadoEvento

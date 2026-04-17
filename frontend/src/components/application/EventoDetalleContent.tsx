@@ -155,6 +155,28 @@ export function EventoDetalleContent() {
     }
   };
 
+  const onCancelarEvento = async () => {
+    if (!eventoId || !window.confirm('¿Cancelar este evento?')) return;
+    setActionError(null);
+    try {
+      await eventosService.cancelarEvento(eventoId);
+      await useEventosStore.getState().loadEventoDetalle(eventoId);
+    } catch (e) {
+      setActionError(getErrorMessage(e));
+    }
+  };
+
+  const onPublicarEvento = async () => {
+    if (!eventoId || !window.confirm('¿Publicar este evento?')) return;
+    setActionError(null);
+    try {
+      await eventosService.publicarEvento(eventoId);
+      await useEventosStore.getState().loadEventoDetalle(eventoId);
+    } catch (e) {
+      setActionError(getErrorMessage(e));
+    }
+  };
+
   const onEliminarEvento = async () => {
     if (!eventoId || !window.confirm('¿Eliminar este evento? Esta acción no se puede deshacer.')) return;
     setActionError(null);
@@ -243,9 +265,19 @@ export function EventoDetalleContent() {
               <Button type="button" variant="secondary" onClick={abrirModalNuevaSesion}>
                 Nueva sesión
               </Button>
+              {evento.estado === 'BORRADOR' ? (
+                <Button type="button" variant="primary" onClick={() => void onPublicarEvento()}>
+                  Publicar
+                </Button>
+              ) : null}
               {evento.estado === 'PUBLICADO' ? (
                 <Button type="button" variant="secondary" onClick={() => void onFinalizar()}>
                   Finalizar
+                </Button>
+              ) : null}
+              {(evento.estado === 'BORRADOR' || evento.estado === 'PUBLICADO') ? (
+                <Button type="button" variant="secondary" onClick={() => void onCancelarEvento()}>
+                  Cancelar evento
                 </Button>
               ) : null}
               <Button type="button" variant="danger" onClick={() => void onEliminarEvento()}>
